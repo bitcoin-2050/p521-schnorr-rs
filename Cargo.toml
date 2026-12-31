@@ -1,0 +1,108 @@
+[package]
+name = "bitcoin2050-p521-schnorr"
+version = "1.0.0"
+description = "Schnorr signatures on the curve P-521, draft 6 of libp521."
+authors = ["Mounir R'Quiba"]
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+homepage = "https://bitcoin2050.org"
+repository = "https://github.com/bitcoin-2050/p521-schnorr-rs"
+readme = "README.md"
+keywords = ["schnorr", "p521", "signature", "bitcoin", "no_std"]
+categories = ["cryptography", "no-std"]
+include = ["/src/**", "/docs/**", "/tables/**", "/examples/**", "/README.md", "/CHANGELOG.md", "/LICENSE"]
+
+# docs.rs shows the five modules, which are off by default.
+[package.metadata.docs.rs]
+all-features = true
+
+[features]
+default = ["alloc"]
+# The verification of many signatures at once, which needs memory, and the secrets on the heap, where a key that
+# moves leaves nothing of them behind.
+alloc = []
+# Keys that commit to data, and sums of a key and a number: docs/tweak.md. Our own format.
+tweak = []
+# A tree of keys from one seed, in the format of the draft: docs/derivation.md.
+derivation = []
+# One signature made by several keys together, in the format of the draft: docs/musig2.md.
+musig2 = []
+# Signatures locked to a secret, which they reveal, in the format of the draft: docs/adaptor.md.
+adaptor = []
+# A shared key, and signatures by enough of its members: docs/frost.md. Our own suite of RFC 9591.
+frost = []
+# Opens the arithmetic to the tests, the measurements and the fuzz targets. Not for programs.
+hazmat = []
+
+[dependencies]
+
+[dev-dependencies]
+# The crate itself with its arithmetic open, for the tests that check it. Its default features stay those that the
+# command asks for: `cargo test --no-default-features` runs the tests without a heap.
+bitcoin2050-p521-schnorr = { path = ".", default-features = false, features = ["hazmat", "tweak", "derivation", "musig2", "adaptor", "frost"] }
+# Another implementation of the curve and of SHAKE256: the reference of the tests, and the other
+# side of the comparison.
+openssl = "0.10"
+# The random source of the operating system, for the keys of the example.
+getrandom = "0.4"
+
+[[example]]
+name = "differential_oracle"
+required-features = ["hazmat", "alloc"]
+
+[[example]]
+name = "generate_tables"
+required-features = ["hazmat"]
+
+[[test]]
+name = "batch_verification"
+required-features = ["alloc"]
+
+[[test]]
+name = "error_texts"
+required-features = ["alloc"]
+
+[[bench]]
+name = "comparison"
+required-features = ["alloc"]
+harness = false
+
+[lints.rust]
+# Set only through RUSTFLAGS: the control build of the test of the stack (`src/wipe.rs`, `wiping-test`).
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(bitcoin2050_p521_schnorr_control_without_cleaning)"] }
+# No exception, the tests included: the search of the stack, which reads memory through pointers, is the package
+# `wiping-test`, a workspace of its own.
+unsafe_code = "forbid"
+missing_docs = "warn"
+unused_must_use = "deny"
+unused_qualifications = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Errors are never swallowed, and external data never panics the process.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+let_underscore_must_use = "deny"
+indexing_slicing = "warn"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+min_ident_chars = "warn"
+too_many_lines = "warn"
+cognitive_complexity = "warn"
+nonminimal_bool = "warn"
+allow_attributes_without_reason = "warn"
+shadow_unrelated = "warn"
+
+[profile.bench]
+lto = "fat"
+codegen-units = 1
+
+# The fuzz targets are a workspace of their own: they build with nightly and sanitizers. So is the test of what a
+# secret leaves in memory, which holds `unsafe` code.
+[workspace]
+members = ["."]
+exclude = ["fuzz", "wiping-test"]

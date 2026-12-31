@@ -1,0 +1,51 @@
+[package]
+name = "bitcoin2050-p521-schnorr-wiping-test"
+version = "0.0.0"
+description = "What bitcoin2050-p521-schnorr leaves of a secret in memory: a test of its own, never published."
+authors = ["Mounir R'Quiba"]
+edition = "2024"
+rust-version = "1.89"
+license = "MIT"
+publish = false
+
+# The features of the crate, under the same names: the test reads them, and the commands give them as they would to
+# the crate.
+[features]
+default = ["alloc"]
+alloc = ["bitcoin2050-p521-schnorr/alloc"]
+hazmat = ["bitcoin2050-p521-schnorr/hazmat"]
+tweak = ["bitcoin2050-p521-schnorr/tweak"]
+derivation = ["bitcoin2050-p521-schnorr/derivation"]
+musig2 = ["bitcoin2050-p521-schnorr/musig2"]
+adaptor = ["bitcoin2050-p521-schnorr/adaptor"]
+frost = ["bitcoin2050-p521-schnorr/frost"]
+
+[dev-dependencies]
+bitcoin2050-p521-schnorr = { path = "..", default-features = false, features = ["hazmat"] }
+# The reference of the helpers that the tests of the crate share (`../tests/common`).
+openssl = "0.10"
+# The random source of the operating system, for the keys of the example.
+getrandom = "0.4"
+# The stack of a thread, to look for what a secret leaves behind.
+libc = "0.2"
+
+[lints.rust]
+# Set only through RUSTFLAGS: the control build of the crate, which cleans nothing (`../src/wipe.rs`).
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(bitcoin2050_p521_schnorr_control_without_cleaning)"] }
+missing_docs = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+undocumented_unsafe_blocks = "deny"
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+min_ident_chars = "warn"
+allow_attributes_without_reason = "warn"
+
+# A workspace of its own: it holds `unsafe` code, which the crate forbids. The stack of a thread that is over can only
+# be read through a pointer.
+[workspace]
+members = ["."]

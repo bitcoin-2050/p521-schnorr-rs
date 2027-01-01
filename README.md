@@ -1,5 +1,7 @@
 # bitcoin2050-p521-schnorr
 
+[![tests](https://github.com/bitcoin-2050/p521-schnorr-rs/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/bitcoin-2050/p521-schnorr-rs/actions/workflows/tests.yml) [![crates.io](https://img.shields.io/crates/v/bitcoin2050-p521-schnorr)](https://crates.io/crates/bitcoin2050-p521-schnorr) [![docs.rs](https://img.shields.io/docsrs/bitcoin2050-p521-schnorr)](https://docs.rs/bitcoin2050-p521-schnorr) [![license](https://img.shields.io/badge/license-MIT-blue)](https://github.com/bitcoin-2050/p521-schnorr-rs/blob/main/LICENSE)
+
 ![With bitcoin2050-p521-schnorr, several people make one signature of 131 bytes together, checked as any other.](https://bitcoin2050.org/pictures/p521-schnorr-rs/cover.svg)
 
 Schnorr signatures on the curve P-521: keys of 66 bytes, signatures of 131. Several people can make one signature together, [all of them](#two-people-one-signature) or [two out of three](#two-out-of-three): it has 131 bytes too, and is checked as any other. No dependency, no `unsafe` code, no operating system needed. The crate follows draft 6 of [libp521](https://github.com/Roasbeef/libp521), a proposal for Bitcoin.
